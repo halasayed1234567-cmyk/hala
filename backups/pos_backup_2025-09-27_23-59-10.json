@@ -1,0 +1,31 @@
+{
+  "timestamp": "2025-09-27T23:59:10.081Z",
+  "version": "1.0.0",
+  "tables": {
+    "employees": [],
+    "customers": [],
+    "licenses": [],
+    "licenseTypes": [],
+    "users": [
+      {
+        "id": "48061254",
+        "email": "hala.sayed.1234567@gmail.com",
+        "firstName": "hala",
+        "lastName": "arab",
+        "profileImageUrl": null,
+        "role": "admin",
+        "permissions": null,
+        "isActive": true,
+        "createdAt": "2025-09-27T23:34:31.395Z",
+        "updatedAt": "2025-09-27T23:55:54.507Z"
+      }
+    ]
+  },
+  "statistics": {
+    "totalProducts": 0,
+    "totalSales": 0,
+    "totalRevenue": 0,
+    "totalPurchases": 0,
+    "backupDate": "2025-09-27T23:59:10.081Z"
+  }
+}

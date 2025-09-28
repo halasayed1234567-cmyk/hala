@@ -1,0 +1,143 @@
+{
+  "timestamp": "2025-09-27T22:53:24.900Z",
+  "version": "1.0.0",
+  "tables": {
+    "employees": [
+      {
+        "id": 2,
+        "name": "رافت",
+        "username": "عرب",
+        "passwordHash": "$2a$12$0cv/FLTaIBGa89zWRjbY5e2wPuuytLOZFn0qNtwqFB59GwMmCBRFu",
+        "isActive": true,
+        "createdAt": "2025-09-27T19:20:30.897Z",
+        "createdBy": "admin",
+        "lastLoginAt": "2025-09-27T19:21:01.898Z",
+        "notes": null
+      }
+    ],
+    "customers": [
+      {
+        "id": 2,
+        "companyName": "خديجة",
+        "contactPerson": "ادريس",
+        "email": null,
+        "phone": null,
+        "address": null,
+        "country": null,
+        "city": null,
+        "registrationDate": "2025-09-27T19:50:48.038Z",
+        "isActive": true,
+        "notes": null
+      },
+      {
+        "id": 1,
+        "companyName": "رافت",
+        "contactPerson": "عرب",
+        "email": null,
+        "phone": null,
+        "address": null,
+        "country": null,
+        "city": null,
+        "registrationDate": "2025-09-27T19:23:56.431Z",
+        "isActive": true,
+        "notes": null
+      }
+    ],
+    "licenses": [
+      {
+        "id": 2,
+        "licenseKey": "POS24-6C06-1A07-0784",
+        "customerId": 2,
+        "licenseTypeId": 4,
+        "issueDate": "2025-09-27T19:51:02.569Z",
+        "expiryDate": "2025-10-27T19:51:02.569Z",
+        "isActive": true,
+        "isRevoked": false,
+        "maxActivations": 1,
+        "currentActivations": 1,
+        "lastActivationDate": "2025-09-27T19:52:38.600Z",
+        "revokedDate": null,
+        "revokedReason": null,
+        "metadata": "{\"features\":\"[\\\"جميع المميزات\\\", \\\"نقطة بيع واحدة\\\", \\\"دعم فني محدود\\\"]\",\"generatedAt\":\"2025-09-27T19:51:02.569Z\"}",
+        "createdBy": "license-manager",
+        "notes": null
+      },
+      {
+        "id": 1,
+        "licenseKey": "POS24-8F4B-7D1C-0827",
+        "customerId": 1,
+        "licenseTypeId": 4,
+        "issueDate": "2025-09-27T19:38:56.329Z",
+        "expiryDate": "2025-10-27T19:38:56.329Z",
+        "isActive": true,
+        "isRevoked": false,
+        "maxActivations": 1,
+        "currentActivations": 0,
+        "lastActivationDate": "2025-09-27T19:44:25.136Z",
+        "revokedDate": null,
+        "revokedReason": null,
+        "metadata": "{\"features\":\"[\\\"جميع المميزات\\\", \\\"نقطة بيع واحدة\\\", \\\"دعم فني محدود\\\"]\",\"generatedAt\":\"2025-09-27T19:38:56.329Z\"}",
+        "createdBy": "license-manager",
+        "notes": null
+      }
+    ],
+    "licenseTypes": [
+      {
+        "id": 1,
+        "name": "أساسي",
+        "description": "ترخيص أساسي للاستخدام الشخصي أو المحلات الصغيرة",
+        "features": "[\"نقطة بيع واحدة\", \"إدارة المنتجات\", \"التقارير الأساسية\", \"دعم فني محدود\"]",
+        "maxDevices": 1,
+        "validityDays": 365,
+        "price": "50.00",
+        "currency": "USD",
+        "isActive": true,
+        "createdAt": "2025-09-27T19:27:14.446Z"
+      },
+      {
+        "id": 2,
+        "name": "احترافي",
+        "description": "ترخيص احترافي للمحلات المتوسطة",
+        "features": "[\"حتى 3 نقاط بيع\", \"إدارة المخزون المتقدمة\", \"التقارير المفصلة\", \"النسخ الاحتياطي\", \"دعم فني كامل\"]",
+        "maxDevices": 3,
+        "validityDays": 365,
+        "price": "150.00",
+        "currency": "USD",
+        "isActive": true,
+        "createdAt": "2025-09-27T19:27:14.446Z"
+      },
+      {
+        "id": 3,
+        "name": "تجاري",
+        "description": "ترخيص تجاري للمؤسسات الكبيرة",
+        "features": "[\"نقاط بيع غير محدودة\", \"إدارة الموظفين\", \"التحليلات المتقدمة\", \"API للتكامل\", \"دعم 24/7\", \"تدريب مخصص\"]",
+        "maxDevices": 999,
+        "validityDays": 365,
+        "price": "500.00",
+        "currency": "USD",
+        "isActive": true,
+        "createdAt": "2025-09-27T19:27:14.446Z"
+      },
+      {
+        "id": 4,
+        "name": "تجريبي",
+        "description": "ترخيص تجريبي لمدة 30 يوم",
+        "features": "[\"جميع المميزات\", \"نقطة بيع واحدة\", \"دعم فني محدود\"]",
+        "maxDevices": 1,
+        "validityDays": 30,
+        "price": "0.00",
+        "currency": "USD",
+        "isActive": true,
+        "createdAt": "2025-09-27T19:27:14.446Z"
+      }
+    ],
+    "users": []
+  },
+  "statistics": {
+    "totalProducts": 0,
+    "totalSales": 0,
+    "totalRevenue": 0,
+    "totalPurchases": 0,
+    "backupDate": "2025-09-27T22:53:24.900Z"
+  }
+}

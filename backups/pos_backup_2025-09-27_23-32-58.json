@@ -1,0 +1,18 @@
+{
+  "timestamp": "2025-09-27T23:32:58.683Z",
+  "version": "1.0.0",
+  "tables": {
+    "employees": [],
+    "customers": [],
+    "licenses": [],
+    "licenseTypes": [],
+    "users": []
+  },
+  "statistics": {
+    "totalProducts": 0,
+    "totalSales": 0,
+    "totalRevenue": 0,
+    "totalPurchases": 0,
+    "backupDate": "2025-09-27T23:32:58.683Z"
+  }
+}
