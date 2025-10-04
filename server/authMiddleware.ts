@@ -2,6 +2,28 @@
 import { RequestHandler } from 'express';
 import { storage } from './storage';
 
+const isOfflineMode = process.env.OFFLINE_MODE === 'true';
+
+const getOfflineAuthorizedUser = (req: any) => {
+  if (!isOfflineMode) {
+    return null;
+  }
+
+  const offlineUser = req.user as any;
+
+  if (!offlineUser || !offlineUser.role) {
+    return null;
+  }
+
+  return {
+    id: offlineUser.claims?.sub ?? 'offline-user',
+    email: offlineUser.claims?.email,
+    role: offlineUser.role,
+    permissions: Array.isArray(offlineUser.permissions) ? offlineUser.permissions : ['*'],
+    isActive: true,
+  };
+};
+
 export interface AuthorizedRequest extends Request {
   user: {
     claims: {
@@ -17,11 +39,32 @@ export interface AuthorizedRequest extends Request {
 export const requireRole = (requiredRole: string): RequestHandler => {
   return async (req: any, res, next) => {
     try {
+      if (isOfflineMode) {
+        const offlineUser = getOfflineAuthorizedUser(req);
+
+        if (!offlineUser) {
+          return res.status(401).json({
+            success: false,
+            message: 'غير مخول للوصول - يجب تسجيل الدخول أولاً'
+          });
+        }
+
+        if (offlineUser.role !== requiredRole && offlineUser.role !== 'admin') {
+          return res.status(403).json({
+            success: false,
+            message: `غير مخول للوصول - يتطلب دور: ${requiredRole}`
+          });
+        }
+
+        req.authorizedUser = offlineUser;
+        return next();
+      }
+
       // التأكد من أن المستخدم مصادق عليه
       if (!req.user || !req.user.claims || !req.user.claims.sub) {
-        return res.status(401).json({ 
-          success: false, 
-          message: 'غير مخول للوصول - يجب تسجيل الدخول أولاً' 
+        return res.status(401).json({
+          success: false,
+          message: 'غير مخول للوصول - يجب تسجيل الدخول أولاً'
         });
       }
 
@@ -71,11 +114,33 @@ export const requireRole = (requiredRole: string): RequestHandler => {
 export const requirePermission = (requiredPermission: string): RequestHandler => {
   return async (req: any, res, next) => {
     try {
+      if (isOfflineMode) {
+        const offlineUser = getOfflineAuthorizedUser(req);
+
+        if (!offlineUser) {
+          return res.status(401).json({
+            success: false,
+            message: 'غير مخول للوصول - يجب تسجيل الدخول أولاً'
+          });
+        }
+
+        const permissions = offlineUser.permissions || [];
+        if (!permissions.includes(requiredPermission) && !permissions.includes('*')) {
+          return res.status(403).json({
+            success: false,
+            message: `غير مخول للوصول - يتطلب صلاحية: ${requiredPermission}`
+          });
+        }
+
+        req.authorizedUser = offlineUser;
+        return next();
+      }
+
       // التأكد من أن المستخدم مصادق عليه
       if (!req.user || !req.user.claims || !req.user.claims.sub) {
-        return res.status(401).json({ 
-          success: false, 
-          message: 'غير مخول للوصول - يجب تسجيل الدخول أولاً' 
+        return res.status(401).json({
+          success: false,
+          message: 'غير مخول للوصول - يجب تسجيل الدخول أولاً'
         });
       }
 
@@ -126,11 +191,32 @@ export const requirePermission = (requiredPermission: string): RequestHandler =>
 export const requireAnyRole = (roles: string[]): RequestHandler => {
   return async (req: any, res, next) => {
     try {
+      if (isOfflineMode) {
+        const offlineUser = getOfflineAuthorizedUser(req);
+
+        if (!offlineUser) {
+          return res.status(401).json({
+            success: false,
+            message: 'غير مخول للوصول - يجب تسجيل الدخول أولاً'
+          });
+        }
+
+        if (!roles.includes(offlineUser.role || '') && offlineUser.role !== 'admin') {
+          return res.status(403).json({
+            success: false,
+            message: `غير مخول للوصول - يتطلب أحد الأدوار: ${roles.join(', ')}`
+          });
+        }
+
+        req.authorizedUser = offlineUser;
+        return next();
+      }
+
       // التأكد من أن المستخدم مصادق عليه
       if (!req.user || !req.user.claims || !req.user.claims.sub) {
-        return res.status(401).json({ 
-          success: false, 
-          message: 'غير مخول للوصول - يجب تسجيل الدخول أولاً' 
+        return res.status(401).json({
+          success: false,
+          message: 'غير مخول للوصول - يجب تسجيل الدخول أولاً'
         });
       }
 

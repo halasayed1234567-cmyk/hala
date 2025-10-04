@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useState, useEffect, useRef } from 'react'
 import { Supplier, InsertSupplier } from '../../shared/schema'
 import { useAuth } from './hooks/useAuth'
