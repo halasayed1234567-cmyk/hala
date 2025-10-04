@@ -1,6 +1,7 @@
 import express from 'express';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
+import type { Server as HttpServer } from 'http';
 import { licenseStorage, storage } from './storage.js';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
@@ -12,9 +13,10 @@ import { eq } from 'drizzle-orm';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const app = express();
-const PORT = Number(process.env.PORT) || 3000;
+export const app = express();
+const DEFAULT_PORT = Number(process.env.PORT) || 3000;
 const isDev = process.env.NODE_ENV === 'development';
+const isOfflineMode = process.env.OFFLINE_MODE === 'true';
 
 // Admin credentials - يجب تعيينها في متغيرات البيئة فقط
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME;
@@ -459,7 +461,7 @@ app.post('/api/employees/logout', async (req, res) => {
 // === APIs إدارة الموظفين ===
 
 // عرض جميع الموظفين
-app.get('/api/admin/employees', async (req, res) => {
+app.get('/api/admin/employees', isAuthenticated, requireRole(UserRoles.ADMIN), async (req, res) => {
   try {
     const employees = await licenseStorage.getAllEmployees();
     
@@ -485,7 +487,7 @@ app.get('/api/admin/employees', async (req, res) => {
 });
 
 // إضافة موظف جديد
-app.post('/api/admin/employees', async (req, res) => {
+app.post('/api/admin/employees', isAuthenticated, requireRole(UserRoles.ADMIN), async (req, res) => {
   try {
     const { name, username, password, isActive = true, notes } = req.body;
     
@@ -549,7 +551,7 @@ app.post('/api/admin/employees', async (req, res) => {
 });
 
 // حذف موظف
-app.delete('/api/admin/employees/:id', async (req, res) => {
+app.delete('/api/admin/employees/:id', isAuthenticated, requireRole(UserRoles.ADMIN), async (req, res) => {
   try {
     const employeeId = parseInt(req.params.id);
     
@@ -1278,7 +1280,7 @@ app.get('/api/sync/status', validateSyncAuth, async (req, res) => {
 });
 
 // مسح بيانات المزامنة (للاختبار)
-app.delete('/api/sync/clear', async (req, res) => {
+app.delete('/api/sync/clear', validateSyncAuth, async (req, res) => {
   try {
     syncData = {
       products: [],
@@ -1320,38 +1322,68 @@ if (isDev) {
   });
 }
 
+export interface StartServerOptions {
+  port?: number;
+  host?: string;
+}
+
+let httpServer: HttpServer | null = null;
+
 // بدء الخادم مع تهيئة الأمان والمصادقة
-const startServer = async () => {
+export const startServer = async ({ port, host }: StartServerOptions = {}): Promise<HttpServer> => {
+  if (httpServer) {
+    return httpServer;
+  }
+
   try {
     // تهيئة تشفير كلمات المرور أولاً
     await initializePasswordHashes();
-    
+
     // ⚠️ CRITICAL: تهيئة نظام المصادقة قبل تعريف أي routes
     await setupAuth(app);
     console.log("🔧 Authentication middleware applied before routes");
-    
+
     // تهيئة مدير أولي (bootstrap admin)
     await initializeAdminUser();
-    
+
     // بدء الخادم بعد نجاح الإعداد
-    app.listen(PORT, '0.0.0.0', () => {
-      console.log(`🚀 Server running on port ${PORT}`);
-      console.log('🔒 Security: Password hashing enabled');
-      console.log('🛡️  Security: Rate limiting active');
-      console.log('🔐 Security headers: Active');
-      console.log('🔑 Security: Replit Auth enabled');
-      console.log('🔐 Database: Secure sessions active');
-      
-      // بدء نظام النسخ الاحتياطية التلقائية
-      backupService.scheduleAutomaticBackups()
-        .then(() => console.log('💾 Automatic backup system: Active'))
-        .catch(error => console.error('❌ Backup system failed to start:', error));
+    const listenPort = port ?? DEFAULT_PORT;
+    const listenHost = host ?? '0.0.0.0';
+
+    httpServer = await new Promise<HttpServer>((resolve, reject) => {
+      const server = app.listen(listenPort, listenHost, () => {
+        const address = server.address();
+        const actualPort = typeof address === 'object' && address ? address.port : listenPort;
+        console.log(`🚀 Server running on port ${actualPort}`);
+        console.log('🔒 Security: Password hashing enabled');
+        console.log('🛡️  Security: Rate limiting active');
+        console.log('🔐 Security headers: Active');
+        console.log(isOfflineMode ? '🔑 Security: Offline authentication enabled' : '🔑 Security: Replit Auth enabled');
+        console.log('🔐 Database: Secure sessions active');
+
+        // بدء نظام النسخ الاحتياطية التلقائية
+        backupService.scheduleAutomaticBackups()
+          .then(() => console.log('💾 Automatic backup system: Active'))
+          .catch(error => console.error('❌ Backup system failed to start:', error));
+
+        resolve(server);
+      });
+
+      server.on('error', reject);
     });
+
+    return httpServer;
   } catch (error) {
     console.error('❌ Failed to start server:', error);
     process.exit(1);
   }
 };
 
-// بدء الخادم
-startServer();
+// بدء الخادم عند تشغيل الملف مباشرةً
+const entryPoint = process.argv[1] ? pathToFileURL(process.argv[1]).href : '';
+if (import.meta.url === entryPoint) {
+  startServer().catch(error => {
+    console.error('❌ Failed to bootstrap server:', error);
+    process.exit(1);
+  });
+}
